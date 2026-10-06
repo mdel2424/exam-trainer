@@ -1,0 +1,50 @@
+# Material folder → exam page
+
+The author is a Codex session with access to the materials. The student-facing site is a simple question trainer.
+
+1. Read the material folder and the user's scope: course, assessment, covered units, professor comments and any question-style constraints. Inventory every relevant document, its title/date and page locators. Inspect equations, tables and diagrams visually when text extraction is ambiguous. Record unreadable or missing material and finish independent coverage without pretending it was supplied.
+2. Extract actual questions from practice exams, quizzes and lecture exercises. Preserve inputs, subparts, units, assumptions and task wording where it affects the answer. Condense wording only without changing the task. Mark these `real`. Converting an open-ended question into an MCQ, changing its numbers or introducing a new scenario makes it `synthetic`.
+3. Derive synthetic variants from real question patterns: different numbers, a boundary case, a plausible misconception, or the same mechanism in a changed scenario. Use `basedOn` to reference the real question ID. Concept checks with no actual source exercise may cite lecture concepts directly; say so in `provenance.note`, rather than inventing a source question. Prefer brief explanations (usually 1–3 sentences) and concise written-answer rubrics. Keep difficult derivations in the learner's source notes, not an entire lecture in feedback.
+4. Build a mix of MCQs and longer questions appropriate to the supplied material. Include numerical calculations where the sources support them. Plausible distractors must have exactly one defensible correct answer under the stated assumptions. Every question has a source locator, explanation, topic and `answerStatus`. Use `official` only when an actual supplied solution key supports the answer; otherwise use `unofficial`. Check numerical answers independently, including units, logarithm bases, rounding and ties. Include provisional-topic notices where applicable.
+5. Create `exams/<slug>/exam.json` and a human-readable `SOURCE-MAP.md`. Exam slugs are unique: e.g. `sample-final`, `sample-quiz-2`. IDs remain stable when wording is revised. Do not rename old IDs to recycle them for different questions. Document any deliberate coverage gap and the relationship between professor notes, source tasks and generated questions.
+6. Run `node scripts/register-exam.mjs <slug>`, `npm run build`, and `npm test` from exam-trainer/. Open the page and exercise at least one MCQ and one longer question, then its wrong-answer log. Existing browser tests exercise a second unrelated subject and per-exam isolation. They are not a substitute for checking a new pack's mathematical/content answers.
+7. Publish only the generated `dist/` directory; the included standalone Pages workflow builds it. Report the question counts, source coverage and unresolved source/key limitations. Add a course by editing data, not the shared UI.
+
+## Exam data contract
+
+See `exam.schema.json`. Minimal top-level fields:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "course-midterm-2027",
+  "course": "Course title",
+  "title": "Course · Midterm",
+  "scope": "Units 1–4",
+  "sources": [{"id": "practice", "title": "Practice midterm", "file": "practice.pdf"}],
+  "questions": []
+}
+```
+
+An empty question array is a drafting skeleton and fails validation until populated. Register only complete packs. Optional `tabLabel` (a short assessment name for the exam tab), `examDate`, `description` and `notices` describe the user's actual scope, not guessed details.
+
+Every question needs `id`, `type`, `topic`, `prompt`, `explanation`, `answerStatus`, and:
+
+```json
+"provenance": {
+  "kind": "real",
+  "sources": [{"sourceId": "practice", "locator": "Q3 · PDF p.4"}],
+  "basedOn": [],
+  "note": "Task and data retained; wording condensed."
+}
+```
+
+Use `kind: "synthetic"` and `basedOn: ["original-question-id"]` for a variant. Each referenced base must be a real question in the same pack. Source URLs, if used, must be HTTP(S). Local source paths are descriptive filenames; materials are not copied into the published site.
+
+MCQ: `type: "mcq"`, `options: [{"id":"a", "text":"..."}, ...]`, and `answer: "a"`. At least two unique options, one correct option ID. Options shuffle without changing their identity.
+
+Numerical: `type: "numeric"`, `fields: [{"label":"...", "value":42, "tolerance":0.002}]`. All expected values are finite and tolerances nonnegative; integer counts can use zero tolerance. State percentage/decimal conventions and units in the prompt. Typed reasoning is saved, but only these fields are auto-checked.
+
+Written: `type: "written"`, `rubric: ["Key point", "Reasoning or evidence", "Consequence"]`. The learner writes first, compares the reference, then marks right/partly right/wrong. The site does not claim to evaluate prose.
+
+Unknown optional content fields are retained, allowing course metadata without UI changes. Build-time validation checks source/parent references and duplicate IDs. It cannot establish that a source citation or answer is true; the author must inspect the sources.

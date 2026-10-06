@@ -1,0 +1,19 @@
+{
+  "name": "exam-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/core.cjs && node tests/progress.cjs && node scripts/build.mjs --check",
+    "test:browser": "node tests/browser.cjs",
+    "test:sync": "node tests/sync-browser.cjs",
+    "export:project": "node scripts/export-project.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  },
+  "description": "Minimal exam trainer with source-backed question packs, separate error logs and GitHub Gist progress sync.",
+  "engines": {
+    "node": ">=22"
+  }
+}
