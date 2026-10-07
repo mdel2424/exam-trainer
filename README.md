@@ -1,10 +1,10 @@
 # Exam trainer
 
-A minimal static trainer. Each quiz, midterm or final has a separate tab, practice session, wrong-answer log and correction notes. Packs mix actual source exercises with synthetic practice and brief explanations. sample-course is the first example: **102 questions, 16 real and 86 synthetic**, covering lectures 1–5.
+A minimal static trainer. Each quiz, midterm or final has a separate tab, practice session, wrong-answer log and correction notes. Packs mix actual source exercises with synthetic practice and brief explanations. sample-course is the first example: **140 questions, 22 real and 118 synthetic**, covering lectures 1–5.
 
 ## Study
 
-Open `dist/index.html` after building, or the current sample-course site's **Trainer** tab after its next push. Choose an exam, type/topic/source filters, and start. MCQs and calculations are checked automatically. Written answers use a reference rubric and your own rating. Wrong, partial and skipped answers enter that exam's log; correct retries retain the history and mark it corrected. Filters and corrected-log visibility are independent per exam and save on this device; answers, notes and drafts persist and sync.
+Open `dist/index.html` after building, or the [hosted trainer](https://mdel2424.github.io/exam-trainer/). Choose an exam, type/topic/source filters, and start. MCQs and calculations are checked automatically. Written answers use a reference rubric and your own rating. Wrong, partial and skipped answers enter that exam's log; correct retries retain the history and mark it corrected. Filters and corrected-log visibility are independent per exam and save on this device; answers, notes and drafts persist and sync.
 
 ## Sync across devices
 
