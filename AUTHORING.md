@@ -47,4 +47,23 @@ Numerical: `type: "numeric"`, `fields: [{"label":"...", "value":42, "tolerance":
 
 Written: `type: "written"`, `rubric: ["Key point", "Reasoning or evidence", "Consequence"]`. The learner writes first, compares the reference, then marks right/partly right/wrong. The site does not claim to evaluate prose.
 
+## Mathematical notation
+
+Keep canonical question/answer strings readable as plain text. Add optional `math` annotations to typeset exact fragments in the prompt, options, field labels, rubric and explanation:
+
+```json
+"math": [
+  {"text": "a_i", "tex": "a_i"},
+  {"text": "b_i", "tex": "b_i"},
+  {"text": "s_i=(b_i−a_i)/max(a_i,b_i)",
+   "tex": "s_i=\\frac{b_i-a_i}{\\max(a_i,b_i)}", "display": true}
+]
+```
+
+Use `display: true` for a separate equation panel; omit it for inline math. Each `text` must exactly match content in that question. Longer fragments take precedence, and letters/numbers cannot match inside longer words. Duplicate, unused or completely shadowed annotations fail the build. Prefer annotating a whole equation over its individual pieces. Formatting-only annotations do not change question revisions, answers, tolerances or saved drafts.
+
+`scripts/math.mjs` compiles a strict TeX subset to native MathML during the build. Supported notation: numbers/operators, groups `{...}`, `_`/`^`, `\frac`, `\sqrt`, `\hat`, `\bar`, `\sum`, `\mathrm`, `\mathbf`, `\text`, `\left`/`\right`, `\begin{bmatrix}`/`\begin{pmatrix}` (cells `&`, rows `\\`), `\log`, `\ln`, `\exp`, `\max`, `\min`, `\sin`, `\cos`, and the symbol commands listed in that module. Use braces around fraction arguments and compound scripts. Unknown commands and malformed expressions fail instead of rendering silently. HTML, links and custom macros are unsupported. Extend the renderer with tests if a new pack needs more notation.
+
+The builder escapes ordinary prose and produces `rendered` fields; do not author HTML or edit these generated fields. Expected numeric values are typeset automatically. Learner answers, scratch work and correction notes stay literal text. The bundled STIX Two Math font and its license live in `web/fonts/`, so equations need no network connection. Inspect fraction, matrix and long-equation layouts at desktop and narrow widths when authoring.
+
 Unknown optional content fields are retained, allowing course metadata without UI changes. Build-time validation checks source/parent references and duplicate IDs. It cannot establish that a source citation or answer is true; the author must inspect the sources.

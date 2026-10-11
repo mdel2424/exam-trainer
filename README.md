@@ -6,6 +6,8 @@ A minimal static trainer. Each quiz, midterm or final has a separate tab, practi
 
 Open `dist/index.html` after building, or the [hosted trainer](https://mdel2424.github.io/exam-trainer/). Choose an exam, type/topic/source filters, and start. MCQs and calculations are checked automatically. Written answers use a reference rubric and your own rating. Wrong, partial and skipped answers enter that exam's log; correct retries retain the history and mark it corrected. Filters and corrected-log visibility are independent per exam and save on this device; answers, notes and drafts persist and sync.
 
+Equations use typeset fractions, subscripts, roots, summations and matrices in questions, reference answers and explanations, including the wrong-answer log. MathML and a bundled math font work offline. Pack authors add formatting using the `math` annotations described in [AUTHORING.md](AUTHORING.md).
+
 ## Sync across devices
 
 Open **Sync across devices** in the header. Follow its link to create a classic GitHub token with only **gist** selected, then connect once in each browser using tokens from the same GitHub account. The app finds or creates your trainer Gist automatically. You can use a separate token per device. No repository permission or server is needed.

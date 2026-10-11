@@ -1,5 +1,11 @@
 # Verification
 
+Math formatting checked October 11, 2026: `npm run build` and `npm test` pass. The math suite checks script binding, fractions, roots, sums, matrices, safe escaping, invalid/unsupported syntax, exact fragment matching, source immutability, bundled font/license output, preserved draft revisions and all 140 practice/log templates (280 routes) using a DOM stub. Compared the pack with the committed version: removing only `math` metadata restores the exact original 140 questions, IDs, answer values and source records.
+
+An isolated export in `/tmp/exam-trainer-math-export.5lMqIc/project` also builds and passes `npm test` without a sibling course repository or dependency installation; it includes the renderer, binary font and license. All 140 generated revision hashes match the pre-formatting pack.
+
+`npm run test:browser` was attempted but Chromium cannot launch in this sandbox (`sandbox_host_linux.cc: shutdown: Operation not permitted`). No connected browser is available. New browser checks cover mathematical options, silhouette fractions and field subscripts, gradient derivatives, confusion matrices, numeric references, written rubrics, log formatting, literal learner input, offline font loading and narrow reflow. These new checks and their desktop/narrow screenshots have not been run successfully here. The previous **229-check** browser result below is from October 7, not a verification of the math change. No sync/progress implementation was changed.
+
 Week 5 refresh checked October 7, 2026. Portability and original-course compatibility results below are from the initial October 6 verification.
 
 - Core checks: unrelated-subject packs, source/answer-reference integrity, balanced question selection, grading boundaries, revisions, isolated exam histories, retained corrections and deduplication.
@@ -28,4 +34,4 @@ Screenshots/reports go to `artifacts/` (ignored) or `TRAINER_ARTIFACTS_DIR`. The
 
 Only in the original course repository, use `npm run build:trainer` from legacy-course-site/ to refresh its embedded copy, then `npm test`, `npm run test:trainer` and `npm run test:pages` there. The portable project does not depend on that integration.
 
-Publication: the standalone repository and Pages site now exist. This session prepared the October 7 Week 5 output locally and has not committed, pushed or deployed it. The standalone Publish exam trainer workflow builds/tests and publishes dist/ on the next main push with Pages configured for GitHub Actions. Source PDFs remain ignored and are not in the deployment.
+Publication: the standalone repository and Pages site exist. The October 11 math update is local and has not been committed, pushed or deployed by this session. The standalone Publish exam trainer workflow builds/tests and publishes dist/ on the next main push with Pages configured for GitHub Actions. Source PDFs remain ignored and are not in the deployment.
