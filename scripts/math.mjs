@@ -57,7 +57,7 @@ export function mathHTML(tex,{text=tex,display=false}={}){
 function numberHTML(value){const text=String(Number(value.toFixed(6))),scientific=text.match(/^(-?[\d.]+)e([+-]?\d+)$/);return mathHTML(scientific?`${scientific[1]}\\times10^{${Number(scientific[2])}}`:text,{text});}
 
 export function compileQuestion(q){
-  const content=[q.prompt,q.explanation,...(q.options||[]).map(o=>o.text),...(q.fields||[]).map(f=>f.label),...(q.rubric||[])];
+  const content=[q.prompt,q.explanation,...(q.instructions||[]),...(q.tables||[]).flatMap(t=>[t.caption,...t.columns,...t.rows.flat()]),...(q.options||[]).map(o=>o.text),...(q.fields||[]).map(f=>f.label),...(q.rubric||[])];
   const annotations=(q.math||[]).map(m=>{if(!content.some(t=>t.includes(m.text)))throw new Error(`${q.id}: math fragment does not occur in question content: ${m.text}`);return {...m,html:mathHTML(m.tex,m)};}).sort((a,b)=>b.text.length-a.text.length);
   const used=new Set();
   function format(text){
@@ -68,7 +68,7 @@ export function compileQuestion(q){
     }
     return html+escapeHTML(plain);
   }
-  const rendered={prompt:format(q.prompt),explanation:format(q.explanation),options:Object.fromEntries((q.options||[]).map(o=>[o.id,format(o.text)])),fields:(q.fields||[]).map(f=>format(f.label)),values:(q.fields||[]).map(f=>numberHTML(f.value)),rubric:(q.rubric||[]).map(format)};
+  const rendered={prompt:format(q.prompt),explanation:format(q.explanation),instructions:(q.instructions||[]).map(format),tables:(q.tables||[]).map(t=>({caption:format(t.caption),columns:t.columns.map(format),rows:t.rows.map(row=>row.map(format))})),options:Object.fromEntries((q.options||[]).map(o=>[o.id,format(o.text)])),fields:(q.fields||[]).map(f=>format(f.label)),values:(q.fields||[]).map(f=>numberHTML(f.value)),rubric:(q.rubric||[]).map(format)};
   for(const m of annotations)if(!used.has(m.text))throw new Error(`${q.id}: unused or shadowed math fragment: ${m.text}`);
   return {...q,rendered};
 }

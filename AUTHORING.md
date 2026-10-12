@@ -47,6 +47,22 @@ Numerical: `type: "numeric"`, `fields: [{"label":"...", "value":42, "tolerance":
 
 Written: `type: "written"`, `rubric: ["Key point", "Reasoning or evidence", "Consequence"]`. The learner writes first, compares the reference, then marks right/partly right/wrong. The site does not claim to evaluate prose.
 
+For questions with several rows of data or subparts, keep `prompt` as the introduction and use optional `tables` and `instructions`:
+
+```json
+"tables": [{
+  "caption": "Training houses",
+  "columns": ["House", "Baths", "Actual price", "Current prediction"],
+  "rows": [["1", "2", "600", "578.4"]]
+}],
+"instructions": [
+  "Compute actual price minus current prediction for each house.",
+  "Fit the specified residual stump and update each prediction."
+]
+```
+
+Every cell is a plain string; row lengths must match the headers. Tables render between the introduction and numbered instructions in both practice and the wrong-answer log. Their content supports `math` annotations too. Tables and instructions are answer-bearing data and are included in the question revision. Formatting a real source exercise this way preserves its status when task/data are unchanged. Identify rows consistently in the answer labels; distinguish an unscaled learner output from the updated ensemble prediction, state units/sign conventions, and tell the learner which written scratch-work parts are not automatically graded. A rubric must not silently require a task absent from the prompt.
+
 ## Mathematical notation
 
 Keep canonical question/answer strings readable as plain text. Add optional `math` annotations to typeset exact fragments in the prompt, options, field labels, rubric and explanation:

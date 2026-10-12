@@ -1,5 +1,11 @@
 # Verification
 
+October 11 wording review: all 140 questions reviewed; 21 revised with 13 tables and 15 numbered instruction sets. Build and non-browser tests pass, including an independent check of all 13 source/variant tables and house-to-prior-prediction mapping. Recomputed ROC threshold equality and missing-value means from the published tables; all 49 prior Week 5 calculation fixtures still pass. Math/template tests verify structured data and steps in practice/logs, safe escaping, malformed-data rejection and fallback without compiled markup. Compared with the pre-review pack: question/option IDs, option text, keyed answers, values/tolerances, rubrics and provenance remain identical; exactly 21 question revisions changed. Revisions now include tables/instructions, preserving existing hashes when those fields are absent.
+
+Browser tests were attempted again after the wording/table change but Chromium still fails to launch with `shutdown: Operation not permitted`. Browser assertions now cover five-row house tables, labelled given predictions, separate task lists, the explicit second update and table-aware ROC/log checks. These additions and desktop/narrow screenshots remain unverified in this environment. No sync/progress implementation was changed.
+
+The updated source also builds and passes `npm test` after export to `/tmp/exam-trainer-wording-export.g5kU9C/project`, without the course checkout or installed project dependencies.
+
 Math formatting checked October 11, 2026: `npm run build` and `npm test` pass. The math suite checks script binding, fractions, roots, sums, matrices, safe escaping, invalid/unsupported syntax, exact fragment matching, source immutability, bundled font/license output, preserved draft revisions and all 140 practice/log templates (280 routes) using a DOM stub. Compared the pack with the committed version: removing only `math` metadata restores the exact original 140 questions, IDs, answer values and source records.
 
 An isolated export in `/tmp/exam-trainer-math-export.5lMqIc/project` also builds and passes `npm test` without a sibling course repository or dependency installation; it includes the renderer, binary font and license. All 140 generated revision hashes match the pre-formatting pack.
@@ -34,4 +40,4 @@ Screenshots/reports go to `artifacts/` (ignored) or `TRAINER_ARTIFACTS_DIR`. The
 
 Only in the original course repository, use `npm run build:trainer` from legacy-course-site/ to refresh its embedded copy, then `npm test`, `npm run test:trainer` and `npm run test:pages` there. The portable project does not depend on that integration.
 
-Publication: the standalone repository and Pages site exist. The October 11 math update is local and has not been committed, pushed or deployed by this session. The standalone Publish exam trainer workflow builds/tests and publishes dist/ on the next main push with Pages configured for GitHub Actions. Source PDFs remain ignored and are not in the deployment.
+Publication: the standalone repository and Pages site exist. The wording/table update is local and has not been committed, pushed or deployed by this session. The standalone Publish exam trainer workflow builds/tests and publishes dist/ on the next main push with Pages configured for GitHub Actions. Source PDFs remain ignored and are not in the deployment.

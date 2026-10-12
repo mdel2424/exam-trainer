@@ -12,3 +12,12 @@ math{font-family:"Trainer Math",math;font-size:1.12em;font-weight:400;white-spac
 .answer-values{margin:12px 0 20px;white-space:normal}
 .answer-values>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:8px 0;border-bottom:1px solid #333;align-items:baseline}
 .answer-values dt{color:var(--muted)}.answer-values dd{margin:0;font-size:17px;font-variant-numeric:tabular-nums}
+.question-table{max-width:100%;overflow-x:auto;margin:20px 0;border:1px solid #444;border-radius:6px;background:var(--panel)}
+.question-table table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:normal}
+.question-table caption{text-align:left;padding:12px 14px;color:var(--muted);font-size:13px}
+.question-table th,.question-table td{padding:10px 14px;border-top:1px solid #333;text-align:left;min-width:70px;vertical-align:middle}
+.question-table thead th{color:var(--muted);font-size:12px;font-weight:500;min-width:90px}
+.question-table tbody th{font-weight:500}.question-table tbody tr:nth-child(even){background:#161616}
+.question-steps{padding-left:26px;font-size:17px;line-height:1.65;margin:22px 0;overflow-wrap:anywhere}
+.question-steps li{padding-left:4px;margin-bottom:14px}.mistake .question-steps{font-size:16px}
+@media(max-width:650px){.question-steps{font-size:16px}.question-table th,.question-table td{padding:8px 10px}}

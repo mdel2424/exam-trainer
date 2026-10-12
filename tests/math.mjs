@@ -27,7 +27,7 @@ const broken=structuredClone(exam);broken.questions[0].math=[{text:'a',tex:'a',d
 const context={window:{}};vm.runInNewContext(fs.readFileSync(new URL('../dist/exams.js',import.meta.url),'utf8'),context);
 const built=context.window.ExamTrainerExams[0];
 for(const source of exam.questions){const rich=built.questions.find(q=>q.id===source.id);assert.deepEqual(JSON.parse(JSON.stringify({...rich,rendered:undefined,revision:undefined})),source);assert.match(rich.revision,/^[0-9a-f]{12}$/);}
-const silhouette=built.questions.find(q=>q.id==='w5-silhouette-value');assert.match(silhouette.rendered.prompt,/<mfrac>/);assert.ok(silhouette.rendered.fields.every(f=>f.includes('<msub>')));assert.match(silhouette.rendered.explanation,/<mfrac>/);
+const silhouette=built.questions.find(q=>q.id==='w5-silhouette-value');assert.ok(silhouette.rendered.instructions.some(s=>s.includes('<mfrac>')));assert.ok(silhouette.rendered.fields.every(f=>f.includes('<msub>')));assert.match(silhouette.rendered.explanation,/<mfrac>/);
 assert.ok(fs.readFileSync(new URL('../dist/fonts/STIXTwoMath-Regular.otf',import.meta.url)).equals(fs.readFileSync(new URL('../web/fonts/STIXTwoMath-Regular.otf',import.meta.url))));
 assert.ok(fs.existsSync(new URL('../dist/fonts/LICENSE.txt',import.meta.url)));
 // Exercise actual route templates without a browser: source math is rich, all
@@ -40,7 +40,7 @@ function routeHTML(q,route='practice',rich=true){
   const document={getElementById(id){if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',querySelector:()=>null});return nodes.get(id);},addEventListener(){}};
   const browser={document,location:{hash:`#exam/${built.id}/${route}`},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},addEventListener(){}};browser.window=browser;
   const ctx=vm.createContext(browser);vm.runInContext(fs.readFileSync(new URL('../web/core.js',import.meta.url),'utf8'),ctx);
-  browser.ExamTrainerExams=[JSON.parse(JSON.stringify(built))];if(!rich)for(const question of browser.ExamTrainerExams[0].questions)delete question.rendered;
+  browser.ExamTrainerExams=[JSON.parse(JSON.stringify(built))];browser.ExamTrainerExams[0].questions[built.questions.findIndex(question=>question.id===q.id)]=JSON.parse(JSON.stringify(q));if(!rich)for(const question of browser.ExamTrainerExams[0].questions)delete question.rendered;
   vm.runInContext(fs.readFileSync(new URL('../web/app.js',import.meta.url),'utf8'),ctx);browser.ExamTrainer.route();
   assert.equal(browser.ExamTrainer.state().exams[built.id].session.items[q.id].response.text,text,'presentation preserves draft revision');
   const html=nodes.get('main').innerHTML;assert.ok(!html.includes('<img'),'learner input cannot create HTML');assert.ok(html.includes('&lt;img'),'learner input remains visible as text');return html;
@@ -48,5 +48,11 @@ function routeHTML(q,route='practice',rich=true){
 for(const q of built.questions){const html=routeHTML(q);if(q.math?.length)assert.ok(html.includes('<math '),q.id+' uses math in practice');const log=routeHTML(q,'wrong');if(q.math?.length)assert.ok(log.includes('<math '),q.id+' uses math in its log');}
 assert.match(routeHTML(silhouette),/class="answer-values"/);assert.match(routeHTML(silhouette),/<mfrac>/);
 assert.match(routeHTML(built.questions.find(q=>q.id==='p12')),/<msqrt>/);
+const boosting=built.questions.find(q=>q.id==='lecture-gb-second');
+for(const route of ['practice','wrong']){const html=routeHTML(boosting,route);assert.match(html,/<table><caption>Lecture worked example/);assert.match(html,/<th scope="col">Current prediction/);assert.match(html,/<th scope="row">1<\/th><td>1500<\/td>/);assert.match(html,/<ol class="question-steps">/);assert.match(html,/<mfrac>/);}
+const tableQuestion={...boosting,tables:[{caption:'<img caption>',columns:['<img header>'],rows:[['<img cell>']]}],instructions:['<img instruction>']};delete tableQuestion.rendered;
+const tableHTML=routeHTML(tableQuestion);assert.ok(!tableHTML.includes('<img'));assert.ok(tableHTML.includes('&lt;img header&gt;')&&tableHTML.includes('&lt;img cell&gt;')&&tableHTML.includes('&lt;img instruction&gt;'));
+const invalidTable=structuredClone(exam);invalidTable.questions[0].tables=[{caption:'Data',columns:['A','B'],rows:[['1']]}];assert.ok(C.validateExam(invalidTable).some(e=>e.includes('table rows must match')));
+const invalidSteps=structuredClone(exam);invalidSteps.questions[0].instructions=[''];assert.ok(C.validateExam(invalidSteps).some(e=>e.includes('instructions must')));
 assert.ok(!routeHTML(silhouette,'practice',false).includes('<math '),'plain subject packs still render without compiled markup');
 console.log('Math checks passed: fractions, script binding, roots, accents, sums, matrices, strict syntax, HTML escaping, exact fragment matching, immutable source data and offline font packaging.');
