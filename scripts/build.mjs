@@ -5,18 +5,99 @@ import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {spawnSync} from 'node:child_process';
 import {compileQuestion} from './math.mjs';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const require=createRequire(import.meta.url),C=require('../web/core.js');
-const check=process.argv.includes('--check');
-if(process.argv.some(arg=>arg.startsWith('--')&&arg!=='--check'))throw new Error('Supported option: --check. Course-site embedding belongs in the host repository.');
-const ids=JSON.parse(fs.readFileSync(path.join(root,'exams/index.json'),'utf8')).exams;
-if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!C.safeId(id)))throw new Error('exams/index.json must register unique exam slugs');
-const exams=ids.map(id=>{const exam=JSON.parse(fs.readFileSync(path.join(root,'exams',id,'exam.json'),'utf8'));if(exam.id!==id)throw new Error(`Folder/id mismatch: ${id}`);const errors=C.validateExam(exam);if(errors.length)throw new Error(`${id}:\n${errors.join('\n')}`);return {...exam,questions:exam.questions.map(q=>({...compileQuestion(q),revision:crypto.createHash('sha256').update(JSON.stringify({prompt:q.prompt,type:q.type,options:q.options,answer:q.answer,fields:q.fields,rubric:q.rubric,tables:q.tables,instructions:q.instructions})).digest('hex').slice(0,12)}))};});
-const files=new Map();
-function assets(dir=''){for(const entry of fs.readdirSync(path.join(root,'web',dir),{withFileTypes:true})){const filename=path.join(dir,entry.name),source=path.join(root,'web',filename);if(entry.isDirectory()){assets(filename);continue;}if(!entry.isFile()||!(/\.(js|css|html|svg|woff2|otf)$/.test(filename)||filename===path.join('fonts','LICENSE.txt')))continue;if(filename.endsWith('.js')){const result=spawnSync(process.execPath,['--check',source],{encoding:'utf8'});if(result.status)throw new Error(result.stderr);}files.set(filename,fs.readFileSync(source));}}
-assets();
-files.set('exams.js','// Generated from exams/*/exam.json. Run npm run build after editing a pack.\nwindow.ExamTrainerExams = '+JSON.stringify(exams).replace(/</g,'\\u003c')+';\n');files.set('.nojekyll','');
-const output=path.join(root,'dist');
-if(check){for(const [name,text] of files){const target=path.join(output,name);if(!fs.existsSync(target)||!fs.readFileSync(target).equals(Buffer.from(text)))throw new Error(`Generated output is stale: ${name}. Run npm run build.`);}}
-else {fs.mkdirSync(output,{recursive:true});for(const [name,text] of files){fs.mkdirSync(path.dirname(path.join(output,name)),{recursive:true});fs.writeFileSync(path.join(output,name),text);}}
-console.log(`${check?'Validated':'Built'} ${exams.length} exam(s), ${exams.reduce((n,e)=>n+e.questions.length,0)} questions.`);
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const C = require('../web/core.js');
+const options = process.argv.slice(2);
+const check = options.includes('--check');
+const privateBuild = options.includes('--private');
+if (options.some(arg => arg !== '--check' && arg !== '--private')) {
+  throw new Error('Supported options: --check, --private');
+}
+
+const examDir = path.join(root, privateBuild ? 'private/exams' : 'exams');
+const registry = path.join(examDir, 'index.json');
+if (privateBuild && !fs.existsSync(registry)) {
+  throw new Error('Register a local pack before building the private trainer. See AUTHORING.md.');
+}
+const ids = JSON.parse(fs.readFileSync(registry, 'utf8')).exams;
+if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length || ids.some(id => !C.safeId(id))) {
+  throw new Error('The exam registry must contain unique exam slugs');
+}
+if (!privateBuild && (ids.length !== 1 || ids[0] !== 'demo')) {
+  throw new Error('The public build only accepts the demo exam. Register personal packs under private/exams/.');
+}
+
+const exams = ids.map(id => {
+  const packPath = path.join(examDir, id, 'exam.json');
+  if (!privateBuild && fs.realpathSync(packPath) !== packPath) {
+    throw new Error('The public demo pack must be a regular file inside exams/demo/');
+  }
+  const exam = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+  if (exam.id !== id) throw new Error(`Folder/id mismatch: ${id}`);
+  const errors = C.validateExam(exam);
+  if (errors.length) throw new Error(`${id}:\n${errors.join('\n')}`);
+  return {
+    ...exam,
+    questions: exam.questions.map(q => {
+      const answerData = {prompt:q.prompt,type:q.type,options:q.options,answer:q.answer,fields:q.fields,rubric:q.rubric,tables:q.tables,instructions:q.instructions};
+      const revision = crypto.createHash('sha256').update(JSON.stringify(answerData)).digest('hex').slice(0, 12);
+      return {...compileQuestion(q), revision};
+    })
+  };
+});
+
+const files = new Map();
+function collectAssets(dir = '') {
+  for (const entry of fs.readdirSync(path.join(root, 'web', dir), {withFileTypes:true})) {
+    const filename = path.join(dir, entry.name);
+    const source = path.join(root, 'web', filename);
+    if (entry.isDirectory()) {
+      collectAssets(filename);
+      continue;
+    }
+    if (!entry.isFile() || !(/\.(js|css|html|svg|woff2|otf)$/.test(filename) || filename === path.join('fonts', 'LICENSE.txt'))) continue;
+    if (filename.endsWith('.js')) {
+      const result = spawnSync(process.execPath, ['--check', source], {encoding:'utf8'});
+      if (result.status !== 0) throw new Error(result.stderr || result.error?.message);
+    }
+    files.set(filename, fs.readFileSync(source));
+  }
+}
+collectAssets();
+files.set('exams.js', '// Generated by scripts/build.mjs.\nwindow.ExamTrainerExams = ' + JSON.stringify(exams).replace(/</g, '\\u003c') + ';\n');
+files.set('.nojekyll', '');
+
+const output = path.join(root, privateBuild ? 'dist-private' : 'dist');
+const outputName = path.basename(output);
+const assetDirs = new Set();
+for (const name of files.keys()) {
+  for (let dir = path.dirname(name); dir !== '.'; dir = path.dirname(dir)) assetDirs.add(dir);
+}
+function checkOutput(dir = '') {
+  for (const entry of fs.readdirSync(path.join(output, dir), {withFileTypes:true})) {
+    const name = path.join(dir, entry.name);
+    if (entry.isDirectory() && assetDirs.has(name)) checkOutput(name);
+    else if (!entry.isFile() || !files.has(name)) {
+      throw new Error(`Unexpected entry in ${outputName}/: ${name}. Move it out before building.`);
+    }
+  }
+}
+const existingOutput = fs.lstatSync(output, {throwIfNoEntry:false});
+if (existingOutput) {
+  if (!existingOutput.isDirectory()) throw new Error(`${outputName}/ must be a regular directory`);
+  checkOutput();
+}
+for (const [name, contents] of files) {
+  const target = path.join(output, name);
+  if (check) {
+    if (!fs.existsSync(target) || !fs.readFileSync(target).equals(Buffer.from(contents))) {
+      throw new Error(`Generated output is stale: ${outputName}/${name}. Rebuild the site.`);
+    }
+  } else {
+    fs.mkdirSync(path.dirname(target), {recursive:true});
+    fs.writeFileSync(target, contents);
+  }
+}
+console.log(`${check ? 'Validated' : 'Built'} ${exams.length} exam(s), ${exams.reduce((n, e) => n + e.questions.length, 0)} questions in ${outputName}/.`);

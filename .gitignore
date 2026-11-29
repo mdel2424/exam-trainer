@@ -1,5 +1,8 @@
 /node_modules/
 /dist/
+/dist-private/
+/private/
+/public-release/
 /artifacts/
 /playwright-report/
 /test-results/
@@ -8,3 +11,12 @@
 .env.*
 .DS_Store
 /materials/
+/exams/*
+!/exams/index.json
+!/exams/demo/
+/exams/demo/*
+!/exams/demo/exam.json
+!/exams/demo/SOURCE-MAP.md
+# Personal backups and local source material can contain answers or notes.
+/exam-trainer-progress*.json
+*.pdf

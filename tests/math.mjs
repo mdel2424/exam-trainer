@@ -21,13 +21,13 @@ const before=structuredClone(q),formatted=compileQuestion(q);assert.deepEqual(q,
 assert.match(compileQuestion({...q,fields:[{label:'Large number',value:1e21}]}).rendered.values[0],/<mo>×<\/mo><msup><mn>10<\/mn>/);
 assert.throws(()=>compileQuestion({...q,math:[{text:'missing',tex:'x'}]}),/does not occur/);
 assert.throws(()=>compileQuestion({...q,math:[{text:'comp',tex:'x'}]}),/unused/);
-const exam=require('../exams/sample-midterm/exam.json');
+const exam=require('../exams/demo/exam.json');
 const duplicate=structuredClone(exam);duplicate.questions[0].math=[{text:'a',tex:'a'},{text:'a',tex:'b'}];assert.ok(C.validateExam(duplicate).some(e=>e.includes('duplicate math')));
 const broken=structuredClone(exam);broken.questions[0].math=[{text:'a',tex:'a',display:'yes'}];assert.ok(C.validateExam(broken).some(e=>e.includes('display must be boolean')));
 const context={window:{}};vm.runInNewContext(fs.readFileSync(new URL('../dist/exams.js',import.meta.url),'utf8'),context);
 const built=context.window.ExamTrainerExams[0];
 for(const source of exam.questions){const rich=built.questions.find(q=>q.id===source.id);assert.deepEqual(JSON.parse(JSON.stringify({...rich,rendered:undefined,revision:undefined})),source);assert.match(rich.revision,/^[0-9a-f]{12}$/);}
-const silhouette=built.questions.find(q=>q.id==='w5-silhouette-value');assert.ok(silhouette.rendered.instructions.some(s=>s.includes('<mfrac>')));assert.ok(silhouette.rendered.fields.every(f=>f.includes('<msub>')));assert.match(silhouette.rendered.explanation,/<mfrac>/);
+const comparison=built.questions.find(q=>q.id==='compare-packs');assert.ok(comparison.rendered.instructions.some(s=>s.includes('<mfrac>')));assert.ok(comparison.rendered.fields.every(f=>f.includes('<msub>')));assert.match(comparison.rendered.explanation,/<mfrac>/);
 assert.ok(fs.readFileSync(new URL('../dist/fonts/STIXTwoMath-Regular.otf',import.meta.url)).equals(fs.readFileSync(new URL('../web/fonts/STIXTwoMath-Regular.otf',import.meta.url))));
 assert.ok(fs.existsSync(new URL('../dist/fonts/LICENSE.txt',import.meta.url)));
 // Exercise actual route templates without a browser: source math is rich, all
@@ -46,13 +46,12 @@ function routeHTML(q,route='practice',rich=true){
   const html=nodes.get('main').innerHTML;assert.ok(!html.includes('<img'),'learner input cannot create HTML');assert.ok(html.includes('&lt;img'),'learner input remains visible as text');return html;
 }
 for(const q of built.questions){const html=routeHTML(q);if(q.math?.length)assert.ok(html.includes('<math '),q.id+' uses math in practice');const log=routeHTML(q,'wrong');if(q.math?.length)assert.ok(log.includes('<math '),q.id+' uses math in its log');}
-assert.match(routeHTML(silhouette),/class="answer-values"/);assert.match(routeHTML(silhouette),/<mfrac>/);
-assert.match(routeHTML(built.questions.find(q=>q.id==='p12')),/<msqrt>/);
-const boosting=built.questions.find(q=>q.id==='lecture-gb-second');
-for(const route of ['practice','wrong']){const html=routeHTML(boosting,route);assert.match(html,/<table><caption>Lecture worked example/);assert.match(html,/<th scope="col">Current prediction/);assert.match(html,/<th scope="row">1<\/th><td>1500<\/td>/);assert.match(html,/<ol class="question-steps">/);assert.match(html,/<mfrac>/);}
-const tableQuestion={...boosting,tables:[{caption:'<img caption>',columns:['<img header>'],rows:[['<img cell>']]}],instructions:['<img instruction>']};delete tableQuestion.rendered;
+assert.match(routeHTML(comparison),/class="answer-values"/);assert.match(routeHTML(comparison),/<mfrac>/);
+assert.match(routeHTML(built.questions.find(q=>q.id==='square-side')),/<msqrt>/);
+for(const route of ['practice','wrong']){const html=routeHTML(comparison,route);assert.match(html,/<table><caption>Postcard packs/);assert.match(html,/<th scope="col">Cards/);assert.match(html,/<th scope="row">A<\/th><td>4<\/td>/);assert.match(html,/<ol class="question-steps">/);assert.match(html,/<mfrac>/);}
+const tableQuestion={...comparison,tables:[{caption:'<img caption>',columns:['<img header>'],rows:[['<img cell>']]}],instructions:['<img instruction>']};delete tableQuestion.rendered;
 const tableHTML=routeHTML(tableQuestion);assert.ok(!tableHTML.includes('<img'));assert.ok(tableHTML.includes('&lt;img header&gt;')&&tableHTML.includes('&lt;img cell&gt;')&&tableHTML.includes('&lt;img instruction&gt;'));
 const invalidTable=structuredClone(exam);invalidTable.questions[0].tables=[{caption:'Data',columns:['A','B'],rows:[['1']]}];assert.ok(C.validateExam(invalidTable).some(e=>e.includes('table rows must match')));
 const invalidSteps=structuredClone(exam);invalidSteps.questions[0].instructions=[''];assert.ok(C.validateExam(invalidSteps).some(e=>e.includes('instructions must')));
-assert.ok(!routeHTML(silhouette,'practice',false).includes('<math '),'plain subject packs still render without compiled markup');
+assert.ok(!routeHTML(comparison,'practice',false).includes('<math '),'plain subject packs still render without compiled markup');
 console.log('Math checks passed: fractions, script binding, roots, accents, sums, matrices, strict syntax, HTML escaping, exact fragment matching, immutable source data and offline font packaging.');

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "demo",
+  "tabLabel": "Demo",
+  "course": "Everyday Math",
+  "title": "Everyday Math Demo",
+  "scope": "Unit prices, totals, and area",
+  "description": "Try each answer format with a short set of original practice questions.",
+  "sources": [{"id": "demo", "title": "Original demonstration questions"}],
+  "questions": [
+    {
+      "id": "unit-price",
+      "type": "mcq",
+      "topic": "Unit prices",
+      "prompt": "A five-pack of pens costs $15. Which expression gives the cost per pen?",
+      "options": [{"id": "divide", "text": "15/5"}, {"id": "multiply", "text": "15×5"}, {"id": "subtract", "text": "15−5"}],
+      "answer": "divide",
+      "explanation": "Divide the total cost by the number of pens to get $3 per pen.",
+      "answerStatus": "unofficial",
+      "provenance": {"kind": "synthetic", "sources": [{"sourceId": "demo", "locator": "Demo item 1"}]},
+      "math": [{"text": "15/5", "tex": "\\frac{15}{5}"}]
+    },
+    {
+      "id": "next-total",
+      "type": "mcq",
+      "topic": "Totals",
+      "prompt": "Two baskets hold 7 and 9 apples. How many apples would they hold after you add 3 more?",
+      "options": [{"id": "a", "text": "16"}, {"id": "b", "text": "19"}, {"id": "c", "text": "21"}],
+      "answer": "b",
+      "explanation": "The baskets start with 16 apples. Adding 3 gives 19.",
+      "answerStatus": "unofficial",
+      "provenance": {"kind": "synthetic", "sources": [{"sourceId": "demo", "locator": "Demo item 2"}]}
+    },
+    {
+      "id": "compare-packs",
+      "type": "numeric",
+      "topic": "Unit prices",
+      "prompt": "Compare the prices of two packs of postcards.",
+      "tables": [{"caption": "Postcard packs", "columns": ["Pack", "Cards", "Price ($)"], "rows": [["A", "4", "6"], ["B", "6", "12"]]}],
+      "instructions": ["Use u_i=p_i/n_i for each pack.", "Enter the prices per card in dollars."],
+      "fields": [{"label": "u_A ($ per card)", "value": 1.5, "tolerance": 0}, {"label": "u_B ($ per card)", "value": 2, "tolerance": 0}],
+      "explanation": "For pack A, 6/4 is 1.50. For pack B, 12/6 is 2.00.",
+      "answerStatus": "unofficial",
+      "provenance": {"kind": "synthetic", "sources": [{"sourceId": "demo", "locator": "Demo item 3"}]},
+      "math": [{"text": "u_i=p_i/n_i", "tex": "u_i=\\frac{p_i}{n_i}"}, {"text": "u_A", "tex": "u_A"}, {"text": "u_B", "tex": "u_B"}, {"text": "6/4", "tex": "\\frac{6}{4}"}, {"text": "12/6", "tex": "\\frac{12}{6}"}]
+    },
+    {
+      "id": "grid-total",
+      "type": "numeric",
+      "topic": "Totals",
+      "prompt": "A two-by-two grid lists morning and afternoon visitors as [[8,3],[2,7]]. What is the total across both rows?",
+      "fields": [{"label": "Visitors", "value": 20, "tolerance": 0}],
+      "explanation": "Add the four counts to get 20.",
+      "answerStatus": "unofficial",
+      "provenance": {"kind": "synthetic", "sources": [{"sourceId": "demo", "locator": "Demo item 4"}]},
+      "math": [{"text": "[[8,3],[2,7]]", "tex": "\\begin{bmatrix}8&3\\\\2&7\\end{bmatrix}"}]
+    },
+    {
+      "id": "square-side",
+      "type": "written",
+      "topic": "Area",
+      "prompt": "A square tile has an area of 81 square centimetres. Explain how to find its side length.",
+      "rubric": ["The area of a square is its side length squared.", "Take sqrt(81) to get a side length of 9 centimetres."],
+      "explanation": "A square has equal sides, and 9 multiplied by 9 is 81.",
+      "answerStatus": "unofficial",
+      "provenance": {"kind": "synthetic", "sources": [{"sourceId": "demo", "locator": "Demo item 5"}]},
+      "math": [{"text": "sqrt(81)", "tex": "\\sqrt{81}"}]
+    },
+    {
+      "id": "add-in-parts",
+      "type": "written",
+      "topic": "Totals",
+      "prompt": "Explain one way to add 18 and 25 mentally.",
+      "rubric": ["Describe a valid method, such as adding 20 to 25, then subtracting 2.", "Give the result 43."],
+      "explanation": "Adjusting one addend to a round number makes the addition easier.",
+      "answerStatus": "unofficial",
+      "provenance": {"kind": "synthetic", "sources": [{"sourceId": "demo", "locator": "Demo item 6"}]}
+    }
+  ]
+}

@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node tests/core.cjs && node tests/progress.cjs && node tests/practice-actions.cjs && node tests/math.mjs && node scripts/build.mjs --check",
+    "build:private": "node scripts/build.mjs --private",
+    "test": "node tests/core.cjs && node tests/progress.cjs && node tests/practice-actions.cjs && node tests/math.mjs && node tests/public-build.mjs && node scripts/build.mjs --check",
     "test:browser": "node tests/browser.cjs",
     "test:sync": "node tests/sync-browser.cjs",
     "export:project": "node scripts/export-project.mjs"
