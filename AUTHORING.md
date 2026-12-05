@@ -1,6 +1,6 @@
 # Material folder → exam page
 
-The author is a Codex session with access to the materials. The student-facing site is a simple question trainer.
+The author is a Pi session with access to the materials. The student-facing site is a simple question trainer.
 
 1. Read the material folder and the user's scope: course, assessment, covered units, professor comments and any question-style constraints. Inventory every relevant document, its title/date and page locators. Inspect equations, tables and diagrams visually when text extraction is ambiguous. Record unreadable or missing material and finish independent coverage without pretending it was supplied.
 2. Extract actual questions from practice exams, quizzes and lecture exercises. Preserve inputs, subparts, units, assumptions and task wording where it affects the answer. Condense wording only without changing the task. Mark these `real`. Converting an open-ended question into an MCQ, changing its numbers or introducing a new scenario makes it `synthetic`.

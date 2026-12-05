@@ -4,7 +4,7 @@ Read README.md, HANDOFF.md and AUTHORING.md before making changes. This is a sta
 
 ## Scope and privacy
 
-- Keep this a minimal material-to-question trainer. Learners practice with short feedback and separate wrong-answer logs. A Codex session prepares each pack from material supplied by the learner.
+- Keep this a minimal material-to-question trainer. Learners practice with short feedback and separate wrong-answer logs. A Pi session prepares each pack from material supplied by the learner.
 - Put personal notes, source documents, progress backups and course-specific fixtures in `private/`. Author personal packs under `private/exams/<slug>/` with `exam.json` and `SOURCE-MAP.md`, then run `node scripts/register-exam.mjs <slug>`. Publish the original demonstration pack only. `npm run build:private` generates the local study site in `dist-private/`. The public build, Pages and public source exporter use the demo.
 - Read sources before authoring. Real exercises retain the original task/data and precise locators. MCQ conversions, new scenarios and changed numbers are synthetic. Cite real parent question IDs when available. Flag missing material and distinguish supplied answer keys from inferred answers.
 - Give every question a short explanation, source locator and honest answer status. MCQs need one defensible answer and stable option IDs. Numerical answers need independently checked values and tolerances. Written answers use a concise rubric and learner self-rating.

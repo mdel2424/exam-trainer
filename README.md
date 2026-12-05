@@ -55,6 +55,6 @@ Edit sources and rebuild; do not hand-edit `dist/`. The schema is [exam.schema.j
 
 ## Add an exam or move the project
 
-Use [AUTHORING.md](AUTHORING.md) and [NEW-EXAM-PROMPT.md](NEW-EXAM-PROMPT.md) with a folder of notes, practice papers and professor guidance. Codex creates and validates a pack; the study site does not upload materials or call an AI service.
+Use [AUTHORING.md](AUTHORING.md) and [NEW-EXAM-PROMPT.md](NEW-EXAM-PROMPT.md) with a folder of notes, practice papers and professor guidance. Pi creates and validates a pack; the study site does not upload materials or call an AI service.
 
 Follow [EXTRACTING.md](EXTRACTING.md) to export the public source into a new repository. [AGENTS.md](AGENTS.md) and [HANDOFF.md](HANDOFF.md) describe the architecture and sync contract.
